@@ -27,7 +27,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 160)}px`;
     }
   }, [content]);
 
@@ -37,7 +37,6 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const dataUrl = ev.target?.result as string;
-      // dataUrl = "data:<mediaType>;base64,<data>"
       const [header, base64] = dataUrl.split(",");
       const mediaType = header.replace("data:", "").replace(";base64", "");
       setImageBase64(base64);
@@ -45,7 +44,6 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       setImagePreview(dataUrl);
     };
     reader.readAsDataURL(file);
-    // reset so same file can be re-selected
     e.target.value = "";
   };
 
@@ -61,6 +59,10 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     onSend(content.trim() || "What is in this image?", mode, imageBase64, imageMediaType);
     setContent("");
     removeImage();
+    // Re-focus after send on desktop; avoid on mobile to prevent keyboard flash
+    if (window.innerWidth >= 768) {
+      setTimeout(() => textareaRef.current?.focus(), 0);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -74,7 +76,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const ActiveIcon = activeMode.icon;
 
   return (
-    <div className="relative mx-auto w-full max-w-3xl px-4 pb-6 pt-2">
+    <div className="relative mx-auto w-full max-w-3xl px-3 md:px-4 pb-4 md:pb-6 pt-2">
       <div className="relative flex flex-col rounded-2xl border bg-background shadow-lg overflow-hidden transition-all focus-within:ring-1 focus-within:ring-primary/50 focus-within:border-primary/50">
 
         {/* Mode bar */}
@@ -84,14 +86,14 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
               type="button"
               data-testid="button-mode-selector"
               onClick={() => setShowModes(!showModes)}
-              className="flex items-center gap-2 rounded-full bg-accent/50 px-3 py-1.5 text-xs font-medium hover:bg-accent text-muted-foreground transition-colors"
+              className="flex items-center gap-2 rounded-full bg-accent/50 px-3 py-1.5 text-xs font-medium hover:bg-accent text-muted-foreground transition-colors active:scale-95"
             >
               <ActiveIcon className={cn("h-3.5 w-3.5", activeMode.color)} />
               {activeMode.label}
             </button>
 
             {showModes && (
-              <div className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border bg-popover p-1.5 shadow-xl animate-in slide-in-from-bottom-2 z-10">
+              <div className="absolute bottom-full left-0 mb-2 w-44 rounded-xl border bg-popover p-1.5 shadow-xl animate-in slide-in-from-bottom-2 z-10">
                 {MODES.map((m) => (
                   <button
                     key={m.id}
@@ -99,8 +101,10 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
                     data-testid={`button-mode-${m.id}`}
                     onClick={() => { setMode(m.id); setShowModes(false); }}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-left transition-colors",
-                      mode === m.id ? "bg-accent/80 text-foreground" : "hover:bg-accent/50 text-muted-foreground"
+                      "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-left transition-colors",
+                      mode === m.id
+                        ? "bg-accent/80 text-foreground"
+                        : "hover:bg-accent/50 text-muted-foreground",
                     )}
                   >
                     <m.icon className={cn("h-4 w-4", m.color)} />
@@ -119,7 +123,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
               <img
                 src={imagePreview}
                 alt="Attached"
-                className="h-20 w-20 rounded-lg object-cover border border-border"
+                className="h-16 w-16 md:h-20 md:w-20 rounded-lg object-cover border border-border"
               />
               <button
                 type="button"
@@ -130,21 +134,24 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
                 <X className="h-3 w-3" />
               </button>
             </div>
-            <span className="text-xs text-muted-foreground mt-1">Image attached — the AI will read and analyze it</span>
+            <span className="text-xs text-muted-foreground mt-1">
+              Image attached — AI will read and analyze it
+            </span>
           </div>
         )}
 
         {/* Input row */}
         <div className="flex items-end gap-2 p-3">
+          {/* Image attach button */}
           <button
             type="button"
             data-testid="button-attach-image"
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors flex-shrink-0 disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors flex-shrink-0 disabled:opacity-40 active:scale-95"
             title="Attach image"
           >
-            <ImagePlus className="h-4 w-4" />
+            <ImagePlus className="h-4 w-4 md:h-4 md:w-4" />
           </button>
 
           <input
@@ -162,17 +169,18 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={imagePreview ? "Ask about this image…" : `Message Aura AI (${activeMode.label} mode)…`}
-            className="flex-1 resize-none bg-transparent px-2 py-1 text-sm outline-none placeholder:text-muted-foreground/60 min-h-[24px] max-h-[200px]"
+            className="flex-1 resize-none bg-transparent px-2 py-1 text-sm outline-none placeholder:text-muted-foreground/60 min-h-[24px] max-h-[160px]"
             rows={1}
             disabled={disabled}
             data-testid="input-message"
           />
 
+          {/* Send button — larger touch target on mobile */}
           <button
             onClick={handleSubmit}
             disabled={(!content.trim() && !imageBase64) || disabled}
             data-testid="button-send"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 disabled:bg-muted disabled:text-muted-foreground transition-all hover:opacity-90 flex-shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50 disabled:bg-muted disabled:text-muted-foreground transition-all hover:opacity-90 flex-shrink-0 active:scale-95"
           >
             <Send className="h-4 w-4" />
           </button>
