@@ -51,3 +51,8 @@ externalPort = 80
 [[ports]]
 localPort = 24918
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+AI_INTEGRATIONS_OPENAI_BASE_URL = "https://api.openai.com/v1"
