@@ -177,7 +177,7 @@ export function MessageBubble({
 
             {/* ── Action bar ── */}
             {isAssistant && !isStreaming && content && (
-              <div className="flex items-center gap-1 pt-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+              <div className="flex items-center gap-1 pt-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
 
                 {/* Thumbs up */}
                 <ActionBtn
