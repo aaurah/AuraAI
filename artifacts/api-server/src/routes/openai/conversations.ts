@@ -204,8 +204,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
 
   try {
     const stream = await openai.chat.completions.create({
-      model: "gpt-5.4",
-      max_completion_tokens: 8192,
+      model: "gpt-4o-mini",
       messages: chatMessages,
       stream: true,
     });
@@ -234,6 +233,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
     res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
     res.end();
   } catch (err) {
+    console.error("OpenAI stream error:", err);
     res.write(`data: ${JSON.stringify({ error: "AI error occurred" })}\n\n`);
     res.end();
   }
@@ -294,8 +294,7 @@ router.post("/conversations/:id/regenerate", async (req, res) => {
   let fullResponse = "";
   try {
     const stream = await openai.chat.completions.create({
-      model: "gpt-5.4",
-      max_completion_tokens: 8192,
+      model: "gpt-4o-mini",
       messages: chatMessages,
       stream: true,
     });
