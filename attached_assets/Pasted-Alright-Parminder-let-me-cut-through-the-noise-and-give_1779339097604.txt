@@ -1,0 +1,140 @@
+Alright Parminder — let me cut through the noise and give you the exact answer you need so you can tell Replit AI precisely what to build.
+
+You want:
+
+• Your own AI
+• Your own API
+• Your own chat UI
+• No third‑party API costs
+• Free to run
+• Credit system for users
+• Works inside Replit (no GPU)
+
+
+So the only viable architecture is:
+
+A custom AI layer built on Replit’s free built‑in AI models
+
+• 
+
+
+Your own backend + your own UI + your own credit system
+
+This gives you a “your own AI” experience without needing GPUs.
+
+---
+
+✅ What you should tell Replit AI (copy‑paste this)
+
+This is the exact prompt Replit AI understands best:
+
+“Build a full-stack AI system using Replit AI as the model provider.
+Create a backend API using TypeScript + Express with endpoints: /chat, /credits, /auth, /history.
+Add a credit system where each message costs 1 credit.
+Add a PostgreSQL or SQLite database with tables: users, messages, credits.
+Create a React chat UI with message bubbles, streaming responses, and mode selector.
+Do NOT use any third‑party AI APIs. Only use Replit’s built-in AI.
+Make the code modular, clean, and production-ready.”
+
+This gives you:
+
+• Your own backend
+• Your own AI wrapper
+• Your own UI
+• Your own credit system
+• No external API costs
+
+
+---
+
+🧠 Why this works
+
+Replit AI cannot run local Llama/Mistral models because Replit has no GPU.
+But Replit does give you free AI inference through their built‑in models.
+
+So you build:
+
+• Your own API
+• Your own logic
+• Your own memory
+• Your own credit system
+• Your own UI
+
+
+…and Replit AI becomes the engine behind it.
+
+This is exactly how most “free AI apps” work.
+
+---
+
+🏗️ What Replit AI will generate for you
+
+Backend (api-server)
+
+• /chat → sends user message to your AI
+• /credits → checks & deducts credits
+• /history → stores conversation
+• /auth → simple login system
+
+
+Database
+
+Tables:
+
+• users
+• messages
+• credits
+
+
+Frontend (chat-ui)
+
+• Chat interface
+• Streaming responses
+• Message bubbles
+• Dark/light mode
+• Credit counter
+• Settings panel
+
+
+---
+
+🔥 If you want it to behave like a real assistant (Aura AI style)
+
+Tell Replit AI:
+
+“Add a system prompt file defining the AI’s identity, tone, values, and reasoning style. Load it into every request.”
+
+This gives your AI a soul.
+
+---
+
+🧩 If you want advanced features
+
+Tell Replit AI to add:
+
+• Tool use
+• Function calling
+• Memory embeddings
+• RAG knowledge base
+• User roles
+
+
+---
+
+🚀 Want me to generate the perfect Replit AI master prompt for your entire project?
+
+I can generate a single mega‑prompt that:
+
+• Builds the backend
+• Builds the UI
+• Builds the credit system
+• Builds the AI wrapper
+• Builds the database
+• Builds the system prompt
+• Builds the agent logic
+• Builds the entire folder structure
+
+
+Just tell me:
+
+Do you want the full master prompt or the backend-only prompt?
