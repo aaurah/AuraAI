@@ -8,4 +8,8 @@
 
 export interface OpenaiMessageInput {
   content: string;
+  /** Base64-encoded image data (optional, for vision) */
+  imageBase64?: string;
+  /** MIME type of the image e.g. image/jpeg, image/png, image/webp */
+  imageMediaType?: string;
 }

@@ -59,6 +59,8 @@ export const GetOpenaiConversationResponse = zod.object({
   "conversationId": zod.number(),
   "role": zod.string(),
   "content": zod.string(),
+  "imageBase64": zod.string().nullable(),
+  "imageMediaType": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 }))
 })
@@ -84,6 +86,8 @@ export const ListOpenaiMessagesResponseItem = zod.object({
   "conversationId": zod.number(),
   "role": zod.string(),
   "content": zod.string(),
+  "imageBase64": zod.string().nullable(),
+  "imageMediaType": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 })
 export const ListOpenaiMessagesResponse = zod.array(ListOpenaiMessagesResponseItem)
@@ -97,7 +101,9 @@ export const SendOpenaiMessageParams = zod.object({
 })
 
 export const SendOpenaiMessageBody = zod.object({
-  "content": zod.string()
+  "content": zod.string(),
+  "imageBase64": zod.string().optional().describe('Base64-encoded image data (optional, for vision)'),
+  "imageMediaType": zod.string().optional().describe('MIME type of the image e.g. image\/jpeg, image\/png, image\/webp')
 })
 
 

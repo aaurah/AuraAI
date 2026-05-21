@@ -246,6 +246,10 @@ components:
           type: string
         content:
           type: string
+        imageBase64:
+          type: ["string", "null"]
+        imageMediaType:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -254,6 +258,8 @@ components:
         - conversationId
         - role
         - content
+        - imageBase64
+        - imageMediaType
         - createdAt
 
     OpenaiConversationInput:
@@ -272,6 +278,12 @@ components:
       properties:
         content:
           type: string
+        imageBase64:
+          type: string
+          description: Base64-encoded image data (optional, for vision)
+        imageMediaType:
+          type: string
+          description: "MIME type of the image e.g. image/jpeg, image/png, image/webp"
       required:
         - content
 

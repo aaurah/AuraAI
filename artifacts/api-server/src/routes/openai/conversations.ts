@@ -138,7 +138,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
   }
 
   const { id } = paramsParsed.data;
-  const { content } = bodyParsed.data;
+  const { content, imageBase64, imageMediaType } = bodyParsed.data;
 
   const conv = await db.query.conversations.findFirst({
     where: eq(conversations.id, id),
@@ -149,11 +149,13 @@ router.post("/conversations/:id/messages", async (req, res) => {
     return;
   }
 
-  // Save user message
+  // Save user message (store image alongside text)
   await db.insert(messages).values({
     conversationId: id,
     role: "user",
     content,
+    imageBase64: imageBase64 ?? null,
+    imageMediaType: imageMediaType ?? null,
   });
 
   // Fetch history for context
@@ -163,12 +165,34 @@ router.post("/conversations/:id/messages", async (req, res) => {
     .where(eq(messages.conversationId, id))
     .orderBy(messages.createdAt);
 
-  const chatMessages = [
-    { role: "system" as const, content: getSystemPrompt(conv.mode) },
-    ...history.map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
-    })),
+  // Build OpenAI messages — support vision for messages with images
+  type OpenAIMessage = {
+    role: "system" | "user" | "assistant";
+    content: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
+  };
+
+  const chatMessages: OpenAIMessage[] = [
+    { role: "system", content: getSystemPrompt(conv.mode) },
+    ...history.map((m) => {
+      if (m.imageBase64 && m.imageMediaType && m.role === "user") {
+        return {
+          role: "user" as const,
+          content: [
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:${m.imageMediaType};base64,${m.imageBase64}`,
+              },
+            },
+            { type: "text", text: m.content },
+          ],
+        };
+      }
+      return {
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      };
+    }),
   ];
 
   // Stream response

@@ -6,9 +6,11 @@ interface MessageBubbleProps {
   role: string;
   content: string;
   isStreaming?: boolean;
+  imageBase64?: string | null;
+  imageMediaType?: string | null;
 }
 
-export function MessageBubble({ role, content, isStreaming }: MessageBubbleProps) {
+export function MessageBubble({ role, content, isStreaming, imageBase64, imageMediaType }: MessageBubbleProps) {
   const isAssistant = role === "assistant";
 
   return (
@@ -29,6 +31,14 @@ export function MessageBubble({ role, content, isStreaming }: MessageBubbleProps
           <div className="text-sm font-semibold text-foreground/80">
             {isAssistant ? "Aura AI" : "You"}
           </div>
+          {imageBase64 && imageMediaType && (
+            <img
+              src={`data:${imageMediaType};base64,${imageBase64}`}
+              alt="Attached image"
+              className="max-h-64 max-w-xs rounded-xl border border-border object-contain mb-2"
+              data-testid="img-message-attachment"
+            />
+          )}
           {isStreaming && !content ? (
             <div className="flex items-center gap-1 h-6">
               <div className="h-2 w-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />

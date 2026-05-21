@@ -18,6 +18,8 @@ export default function Chat() {
   const [streamingContent, setStreamingContent] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [optimisticUserMessage, setOptimisticUserMessage] = useState("");
+  const [optimisticImageBase64, setOptimisticImageBase64] = useState<string | undefined>();
+  const [optimisticImageMediaType, setOptimisticImageMediaType] = useState<string | undefined>();
 
   const { data: conversation, isLoading: isLoadingConv } = useGetOpenaiConversation(id || 0, {
     query: { enabled: !!id, queryKey: getGetOpenaiConversationQueryKey(id || 0) }
@@ -42,7 +44,7 @@ export default function Chat() {
     }
   }, [messages, streamingContent, optimisticUserMessage, isStreaming]);
 
-  const handleSend = async (content: string, mode: string) => {
+  const handleSend = async (content: string, mode: string, imageBase64?: string, imageMediaType?: string) => {
     let targetId = id;
     
     // Create conversation if it doesn't exist
@@ -60,6 +62,8 @@ export default function Chat() {
     }
 
     setOptimisticUserMessage(content);
+    setOptimisticImageBase64(imageBase64);
+    setOptimisticImageMediaType(imageMediaType);
     setIsStreaming(true);
     setStreamingContent("");
 
@@ -67,7 +71,7 @@ export default function Chat() {
       const response = await fetch(`/api/openai/conversations/${targetId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify({ content, imageBase64, imageMediaType }),
       });
 
       if (!response.body) throw new Error("No response body");
@@ -108,6 +112,8 @@ export default function Chat() {
       setIsStreaming(false);
       setStreamingContent("");
       setOptimisticUserMessage("");
+      setOptimisticImageBase64(undefined);
+      setOptimisticImageMediaType(undefined);
     }
   };
 
@@ -151,11 +157,22 @@ export default function Chat() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             <div className="min-h-full flex flex-col pt-8 pb-32">
               {messages.map((msg) => (
-                <MessageBubble key={msg.id} role={msg.role} content={msg.content} />
+                <MessageBubble
+                  key={msg.id}
+                  role={msg.role}
+                  content={msg.content}
+                  imageBase64={msg.imageBase64}
+                  imageMediaType={msg.imageMediaType}
+                />
               ))}
               
               {optimisticUserMessage && (
-                <MessageBubble role="user" content={optimisticUserMessage} />
+                <MessageBubble
+                  role="user"
+                  content={optimisticUserMessage}
+                  imageBase64={optimisticImageBase64}
+                  imageMediaType={optimisticImageMediaType}
+                />
               )}
               
               {isStreaming && (

@@ -23,6 +23,10 @@ export interface OpenaiMessage {
   conversationId: number;
   role: string;
   content: string;
+  /** @nullable */
+  imageBase64: string | null;
+  /** @nullable */
+  imageMediaType: string | null;
   createdAt: string;
 }
 
@@ -34,6 +38,10 @@ export interface OpenaiConversationInput {
 
 export interface OpenaiMessageInput {
   content: string;
+  /** Base64-encoded image data (optional, for vision) */
+  imageBase64?: string;
+  /** MIME type of the image e.g. image/jpeg, image/png, image/webp */
+  imageMediaType?: string;
 }
 
 export interface OpenaiVoiceMessageInput {

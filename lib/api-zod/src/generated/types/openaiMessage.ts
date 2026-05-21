@@ -11,5 +11,9 @@ export interface OpenaiMessage {
   conversationId: number;
   role: string;
   content: string;
+  /** @nullable */
+  imageBase64: string | null;
+  /** @nullable */
+  imageMediaType: string | null;
   createdAt: Date;
 }
