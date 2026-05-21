@@ -239,4 +239,84 @@ router.post("/conversations/:id/messages", async (req, res) => {
   }
 });
 
+// POST /openai/conversations/:id/regenerate — delete last assistant msg, re-stream
+router.post("/conversations/:id/regenerate", async (req, res) => {
+  const id = Number(req.params.id);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const conv = await db.query.conversations.findFirst({ where: eq(conversations.id, id) });
+  if (!conv) { res.status(404).json({ error: "Conversation not found" }); return; }
+
+  // Delete the last assistant message
+  const lastAssistant = await db
+    .select()
+    .from(messages)
+    .where(eq(messages.conversationId, id))
+    .orderBy(desc(messages.createdAt))
+    .limit(1);
+
+  if (lastAssistant.length && lastAssistant[0].role === "assistant") {
+    await db.delete(messages).where(eq(messages.id, lastAssistant[0].id));
+  }
+
+  // Fetch remaining history
+  const history = await db
+    .select()
+    .from(messages)
+    .where(eq(messages.conversationId, id))
+    .orderBy(messages.createdAt);
+
+  type OpenAIMessage = {
+    role: "system" | "user" | "assistant";
+    content: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
+  };
+
+  const chatMessages: OpenAIMessage[] = [
+    { role: "system", content: getSystemPrompt(conv.mode) },
+    ...history.map((m) => {
+      if (m.imageBase64 && m.imageMediaType && m.role === "user") {
+        return {
+          role: "user" as const,
+          content: [
+            { type: "image_url", image_url: { url: `data:${m.imageMediaType};base64,${m.imageBase64}` } },
+            { type: "text", text: m.content },
+          ],
+        };
+      }
+      return { role: m.role as "user" | "assistant", content: m.content };
+    }),
+  ];
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+
+  let fullResponse = "";
+  try {
+    const stream = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 8192,
+      messages: chatMessages,
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      const delta = chunk.choices[0]?.delta?.content;
+      if (delta) {
+        fullResponse += delta;
+        res.write(`data: ${JSON.stringify({ content: delta })}\n\n`);
+      }
+    }
+
+    await db.insert(messages).values({ conversationId: id, role: "assistant", content: fullResponse });
+    await db.update(conversations).set({ updatedAt: sql`NOW()` }).where(eq(conversations.id, id));
+
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+  } catch {
+    res.write(`data: ${JSON.stringify({ error: "AI error occurred" })}\n\n`);
+    res.end();
+  }
+});
+
 export default router;

@@ -187,6 +187,46 @@ paths:
               schema:
                 $ref: "#/components/schemas/OpenaiImageOutput"
 
+  /openai/tts:
+    post:
+      operationId: openaiTts
+      tags: [openai]
+      summary: Text-to-speech — returns audio stream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiTtsInput"
+      responses:
+        "200":
+          description: MP3 audio stream
+          content:
+            audio/mpeg: {}
+
+  /openai/conversations/{id}/regenerate:
+    post:
+      operationId: regenerateOpenaiMessage
+      tags: [openai]
+      summary: Delete last assistant message and regenerate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SSE stream of regenerated assistant text
+          content:
+            text/event-stream: {}
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
   /openai/stats:
     get:
       operationId: getOpenaiStats
@@ -325,6 +365,17 @@ components:
         - updatedAt
         - messageCount
         - messages
+
+    OpenaiTtsInput:
+      type: object
+      properties:
+        text:
+          type: string
+        voice:
+          type: string
+          description: "Voice name e.g. alloy, echo, fable, onyx, nova, shimmer"
+      required:
+        - text
 
     OpenaiImageInput:
       type: object

@@ -133,6 +133,23 @@ export const GenerateOpenaiImageResponse = zod.object({
 
 
 /**
+ * @summary Text-to-speech — returns audio stream
+ */
+export const OpenaiTtsBody = zod.object({
+  "text": zod.string(),
+  "voice": zod.string().optional().describe('Voice name e.g. alloy, echo, fable, onyx, nova, shimmer')
+})
+
+
+/**
+ * @summary Delete last assistant message and regenerate
+ */
+export const RegenerateOpenaiMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get conversation stats summary
  */
 export const GetOpenaiStatsResponse = zod.object({

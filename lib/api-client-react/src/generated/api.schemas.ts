@@ -59,6 +59,12 @@ export interface OpenaiConversationWithMessages {
   messages: OpenaiMessage[];
 }
 
+export interface OpenaiTtsInput {
+  text: string;
+  /** Voice name e.g. alloy, echo, fable, onyx, nova, shimmer */
+  voice?: string;
+}
+
 export type OpenaiImageInputSize = typeof OpenaiImageInputSize[keyof typeof OpenaiImageInputSize];
 
 

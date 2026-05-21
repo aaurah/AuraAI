@@ -18,4 +18,5 @@ export * from './openaiMessage';
 export * from './openaiMessageInput';
 export * from './openaiStats';
 export * from './openaiStatsModeBreakdown';
+export * from './openaiTtsInput';
 export * from './openaiVoiceMessageInput';

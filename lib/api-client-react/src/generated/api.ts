@@ -30,6 +30,7 @@ import type {
   OpenaiMessage,
   OpenaiMessageInput,
   OpenaiStats,
+  OpenaiTtsInput,
   OpenaiVoiceMessageInput
 } from './api.schemas';
 
@@ -708,6 +709,147 @@ export const useGenerateOpenaiImage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getGenerateOpenaiImageMutationOptions(options));
+    }
+
+export const getOpenaiTtsUrl = () => {
+
+
+
+
+  return `/api/openai/tts`
+}
+
+/**
+ * @summary Text-to-speech — returns audio stream
+ */
+export const openaiTts = async (openaiTtsInput: OpenaiTtsInput, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getOpenaiTtsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openaiTtsInput,)
+  }
+);}
+
+
+
+
+export const getOpenaiTtsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openaiTts>>, TError,{data: BodyType<OpenaiTtsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof openaiTts>>, TError,{data: BodyType<OpenaiTtsInput>}, TContext> => {
+
+const mutationKey = ['openaiTts'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof openaiTts>>, {data: BodyType<OpenaiTtsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  openaiTts(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OpenaiTtsMutationResult = NonNullable<Awaited<ReturnType<typeof openaiTts>>>
+    export type OpenaiTtsMutationBody = BodyType<OpenaiTtsInput>
+    export type OpenaiTtsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Text-to-speech — returns audio stream
+ */
+export const useOpenaiTts = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openaiTts>>, TError,{data: BodyType<OpenaiTtsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof openaiTts>>,
+        TError,
+        {data: BodyType<OpenaiTtsInput>},
+        TContext
+      > => {
+      return useMutation(getOpenaiTtsMutationOptions(options));
+    }
+
+export const getRegenerateOpenaiMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/openai/conversations/${id}/regenerate`
+}
+
+/**
+ * @summary Delete last assistant message and regenerate
+ */
+export const regenerateOpenaiMessage = async (id: number, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getRegenerateOpenaiMessageUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getRegenerateOpenaiMessageMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof regenerateOpenaiMessage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof regenerateOpenaiMessage>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['regenerateOpenaiMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof regenerateOpenaiMessage>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  regenerateOpenaiMessage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegenerateOpenaiMessageMutationResult = NonNullable<Awaited<ReturnType<typeof regenerateOpenaiMessage>>>
+
+    export type RegenerateOpenaiMessageMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Delete last assistant message and regenerate
+ */
+export const useRegenerateOpenaiMessage = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof regenerateOpenaiMessage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof regenerateOpenaiMessage>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getRegenerateOpenaiMessageMutationOptions(options));
     }
 
 export const getGetOpenaiStatsUrl = () => {

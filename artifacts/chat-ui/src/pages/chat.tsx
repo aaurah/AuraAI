@@ -28,6 +28,8 @@ export default function Chat() {
   const [optimisticImageBase64, setOptimisticImageBase64] = useState<string | undefined>();
   const [optimisticImageMediaType, setOptimisticImageMediaType] = useState<string | undefined>();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [regeneratingContent, setRegeneratingContent] = useState("");
+  const [isRegenerating, setIsRegenerating] = useState(false);
 
   const { data: conversation, isLoading: isLoadingConv } = useGetOpenaiConversation(
     id || 0,
@@ -131,6 +133,45 @@ export default function Chat() {
     }
   };
 
+  const handleRegenerate = async () => {
+    if (!id || isStreaming || isRegenerating) return;
+    setIsRegenerating(true);
+    setRegeneratingContent("");
+
+    try {
+      const response = await fetch(`/api/openai/conversations/${id}/regenerate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.body) throw new Error("No body");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let full = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        for (const line of chunk.split("\n").filter(l => l.trim())) {
+          if (line.startsWith("data: ")) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.done) break;
+              if (data.content) { full += data.content; setRegeneratingContent(full); }
+            } catch { /* ignore */ }
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Regenerate error:", e);
+    } finally {
+      queryClient.invalidateQueries({ queryKey: getListOpenaiMessagesQueryKey(id) });
+      setIsRegenerating(false);
+      setRegeneratingContent("");
+    }
+  };
+
   const isInitialLoading = !!id && (isLoadingConv || isLoadingMsgs);
 
   return (
@@ -211,15 +252,21 @@ export default function Chat() {
           /* Message list */
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             <div className="min-h-full flex flex-col pt-4 md:pt-8 pb-36">
-              {messages.map((msg) => (
-                <MessageBubble
-                  key={msg.id}
-                  role={msg.role}
-                  content={msg.content}
-                  imageBase64={msg.imageBase64}
-                  imageMediaType={msg.imageMediaType}
-                />
-              ))}
+              {messages.map((msg, idx) => {
+                const isLastAssistant =
+                  msg.role === "assistant" && idx === messages.length - 1;
+                return (
+                  <MessageBubble
+                    key={msg.id}
+                    role={msg.role}
+                    content={msg.content}
+                    imageBase64={msg.imageBase64}
+                    imageMediaType={msg.imageMediaType}
+                    conversationId={id}
+                    onRegenerate={isLastAssistant ? handleRegenerate : undefined}
+                  />
+                );
+              })}
 
               {optimisticUserMessage && (
                 <MessageBubble
@@ -230,10 +277,10 @@ export default function Chat() {
                 />
               )}
 
-              {isStreaming && (
+              {(isStreaming || isRegenerating) && (
                 <MessageBubble
                   role="assistant"
-                  content={streamingContent}
+                  content={isRegenerating ? regeneratingContent : streamingContent}
                   isStreaming={true}
                 />
               )}
